@@ -1,61 +1,38 @@
-import java.util.Arrays;
-
 public class ParkingLot {
-    private final String lotName;
-    private final ParkingSpot[] spots;
+    private String name;
+    private ParkingSpot[] spots;
     private int count;
-
-    public ParkingLot(String lotName, int capacity) {
-        if (lotName == null || lotName.isBlank()) {
-            throw new IllegalArgumentException("Lot name must not be blank");
+    public ParkingLot(String name, int capacity) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Parking lot name cannot be empty");
         }
         if (capacity <= 0) {
             throw new IllegalArgumentException("Capacity must be positive");
         }
-        this.lotName = lotName.trim();
+        this.name = name.trim();
         this.spots = new ParkingSpot[capacity];
         this.count = 0;
     }
-
-    public String getLotName() {
-        return lotName;
+    public String getName() {
+        return name;
     }
-
     public int getCount() {
         return count;
     }
-
     public int getCapacity() {
         return spots.length;
     }
-
     public boolean addSpot(ParkingSpot spot) {
         if (spot == null) {
-            throw new IllegalArgumentException("Spot must not be null");
+            throw new IllegalArgumentException("Spot cannot be null");
         }
         if (count >= spots.length) {
             return false;
         }
-        if (findById(spot.getId()) != null) {
-            return false;
-        }
-        spots[count++] = spot;
+        spots[count] = spot;
+        count++;
         return true;
     }
-
-    public boolean removeById(int id) {
-        for (int i = 0; i < count; i++) {
-            if (spots[i].getId() == id) {
-                for (int j = i; j < count - 1; j++) {
-                    spots[j] = spots[j + 1];
-                }
-                spots[--count] = null;
-                return true;
-            }
-        }
-        return false;
-    }
-
     public ParkingSpot findById(int id) {
         for (int i = 0; i < count; i++) {
             if (spots[i].getId() == id) {
@@ -64,30 +41,44 @@ public class ParkingLot {
         }
         return null;
     }
-
-    public ParkingSpot findByCode(String spotCode) {
-        if (spotCode == null || spotCode.isBlank()) {
+    public ParkingSpot findByCode(String code) {
+        if (code == null) {
             return null;
         }
-        String normalized = spotCode.trim().toUpperCase();
         for (int i = 0; i < count; i++) {
-            if (spots[i].getSpotCode().equals(normalized)) {
+            if (spots[i].getCode().equalsIgnoreCase(code.trim())) {
                 return spots[i];
             }
         }
         return null;
     }
-
-    public int countAvailableSpots() {
-        int available = 0;
+    public boolean removeById(int id) {
+        int index = -1;
         for (int i = 0; i < count; i++) {
-            if (spots[i].isAvailable()) {
-                available++;
+            if (spots[i].getId() == id) {
+                index = i;
+                break;
             }
         }
-        return available;
+        if (index == -1) {
+            return false;
+        }
+        for (int i = index; i < count - 1; i++) {
+            spots[i] = spots[i + 1];
+        }
+        spots[count - 1] = null;
+        count--;
+        return true;
     }
-
+    public int countAvailableSpots() {
+        int freeCount = 0;
+        for (int i = 0; i < count; i++) {
+            if (spots[i].isAvailable()) {
+                freeCount++;
+            }
+        }
+        return freeCount;
+    }
     public double averageHourlyRate() {
         if (count == 0) {
             return 0.0;
@@ -98,30 +89,26 @@ public class ParkingLot {
         }
         return sum / count;
     }
-
     public ParkingSpot[] getAvailableSpots() {
-        ParkingSpot[] result = new ParkingSpot[countAvailableSpots()];
-        int idx = 0;
+        int freeCount = countAvailableSpots();
+        ParkingSpot[] result = new ParkingSpot[freeCount];
+        int index = 0;
         for (int i = 0; i < count; i++) {
             if (spots[i].isAvailable()) {
-                result[idx++] = spots[i];
+                result[index] = spots[i];
+                index++;
             }
         }
         return result;
     }
-
     public void printAll() {
         if (count == 0) {
-            System.out.println("Parking lot '" + lotName + "' is empty.");
+            System.out.println("Parking lot \"" + name + "\" is empty.");
             return;
         }
-        System.out.println("Parking lot '" + lotName + "' (" + count + "/" + spots.length + " spots):");
+        System.out.println("Parking lot \"" + name + "\" (" + count + "/" + spots.length + "):");
         for (int i = 0; i < count; i++) {
             System.out.println("  " + spots[i]);
         }
-    }
-
-    public ParkingSpot[] getAllSpotsCopy() {
-        return Arrays.copyOf(spots, count);
     }
 }
